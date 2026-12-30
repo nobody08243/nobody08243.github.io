@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nobody08243 — Minecraft Fabric 模组</title>
+<meta name="description" content="nobody08243 的 Minecraft Fabric 模组：Keybind Overview、Custom Block Highlight、Super Lazy Dog。免费下载、开源、MIT 许可。">
+<meta property="og:title" content="nobody08243 — Minecraft Fabric 模组">
+<meta property="og:description" content="为大整合包和生电玩家做的模组 · 免费 · 开源">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23161a17'/%3E%3Crect x='18' y='18' width='28' height='28' fill='%2357d977'/%3E%3Crect x='54' y='18' width='28' height='28' fill='%2338b6c9'/%3E%3Crect x='18' y='54' width='28' height='28' fill='%23e8a33d'/%3E%3Crect x='54' y='54' width='28' height='28' fill='%23e6e6e6'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0b0e0c; --bg2:#10140f; --panel:rgba(255,255,255,.035); --panel-solid:#151a16;
+  --line:rgba(255,255,255,.09); --text:#eef4ec; --muted:#9fb0a0; --dim:#6f7f70;
+  --green:#57d977; --cyan:#38b6c9; --amber:#e8a33d; --violet:#b388ff;
+  --radius:20px; --font:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Code",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.65;overflow-x:hidden}
+::selection{background:var(--green);color:#08130a}
+a{color:inherit}
+.wrap{max-width:1160px;margin:0 auto;padding:0 22px;position:relative;z-index:2}
+
+/* ---------- 背景层 ---------- */
+.bg-fx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.bg-fx::before{content:"";position:absolute;inset:-30%;
+  background:
+    radial-gradient(950px 600px at 16% 12%,rgba(87,217,119,.30),transparent 60%),
+    radial-gradient(900px 580px at 84% 16%,rgba(56,182,201,.28),transparent 60%),
+    radial-gradient(860px 660px at 50% 94%,rgba(232,163,61,.20),transparent 60%),
+    radial-gradient(760px 560px at 80% 80%,rgba(110,90,220,.22),transparent 60%),
+    linear-gradient(180deg,var(--bg2),var(--bg) 46%);
+  animation:aurora 13s ease-in-out infinite alternate;will-change:transform,filter}
+@keyframes aurora{
+  0%{transform:translate(-7%,-5%) rotate(-2.4deg) scale(1);filter:hue-rotate(-16deg) saturate(1)}
+  34%{transform:translate(7%,5%) rotate(2deg) scale(1.16);filter:hue-rotate(24deg) saturate(1.35)}
+  67%{transform:translate(-5%,8%) rotate(-1.2deg) scale(1.08);filter:hue-rotate(-30deg) saturate(1.15)}
+  100%{transform:translate(8%,-6%) rotate(2.8deg) scale(1.2);filter:hue-rotate(38deg) saturate(1.45)}}
+/* 流光层：大面积渐变色带缓慢横扫全屏 */
+.bg-fx .flow{position:absolute;inset:-40%;
+  background:linear-gradient(115deg,
+    transparent 18%,rgba(87,217,119,.13) 34%,rgba(56,182,201,.16) 47%,
+    rgba(179,136,255,.13) 58%,rgba(232,163,61,.11) 70%,transparent 84%);
+  background-size:220% 220%;
+  animation:flowmove 11s ease-in-out infinite alternate;will-change:background-position}
+@keyframes flowmove{
+  0%{background-position:0% 30%}
+  50%{background-position:70% 65%}
+  100%{background-position:100% 20%}}
+.bg-fx::after{content:"";position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:44px 44px;
+  -webkit-mask-image:radial-gradient(ellipse 90% 62% at 50% 0%,#000 30%,transparent 78%);
+          mask-image:radial-gradient(ellipse 90% 62% at 50% 0%,#000 30%,transparent 78%)}
+#particles{position:absolute;inset:0;width:100%;height:100%}
+
+/* ---------- 导航 ---------- */
+header{position:sticky;top:0;z-index:50;background:rgba(11,14,12,.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:20px;padding:13px 0}
+.logo{display:flex;align-items:center;gap:11px;font-weight:850;letter-spacing:.02em;text-decoration:none;font-size:17px}
+.logo .blocks{display:grid;grid-template-columns:11px 11px;gap:3px}
+.logo .blocks i{width:11px;height:11px;display:block;border-radius:2px;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.logo:hover .blocks i:nth-child(1){transform:translate(-2px,-2px) rotate(-8deg)}
+.logo:hover .blocks i:nth-child(2){transform:translate(2px,-2px) rotate(8deg)}
+.logo:hover .blocks i:nth-child(3){transform:translate(-2px,2px) rotate(8deg)}
+.logo:hover .blocks i:nth-child(4){transform:translate(2px,2px) rotate(-8deg)}
+.nav nav{margin-left:auto;display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.nav nav a{color:var(--muted);text-decoration:none;font-size:14px;padding:7px 12px;border-radius:9px;transition:.2s}
+.nav nav a:hover{color:var(--text);background:rgba(255,255,255,.06)}
+.lang-btn{margin-left:8px;background:transparent;border:1px solid var(--line);color:var(--muted);
+  font:700 13px var(--mono);padding:6px 12px;border-radius:999px;cursor:pointer;transition:.2s}
+.lang-btn:hover{color:var(--text);border-color:rgba(255,255,255,.3)}
+
+/* ---------- Hero ---------- */
+.hero{padding:86px 0 30px;position:relative}
+.kicker{display:inline-flex;align-items:center;gap:9px;font:700 12.5px var(--mono);letter-spacing:.18em;
+  text-transform:uppercase;color:var(--green);border:1px solid rgba(87,217,119,.35);
+  background:rgba(87,217,119,.07);padding:6px 14px;border-radius:999px}
+.kicker .dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(87,217,119,.55)}55%{box-shadow:0 0 0 7px rgba(87,217,119,0)}}
+.hero h1{font-size:clamp(40px,6.6vw,72px);line-height:1.1;margin:26px 0 18px;font-weight:900;letter-spacing:-.01em}
+.hero h1 .grad{background:linear-gradient(92deg,var(--green),var(--cyan) 55%,var(--amber));
+  -webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:gradmove 7s ease infinite}
+@keyframes gradmove{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.rotator{display:inline-block;min-width:5.2em;color:var(--amber)}
+.rotator span{display:inline-block;animation:rotin .5s cubic-bezier(.22,1,.36,1)}
+@keyframes rotin{from{opacity:0;transform:translateY(55%) rotateX(70deg)}to{opacity:1;transform:none}}
+.hero p.lead{color:var(--muted);font-size:18px;max-width:680px;margin:0 0 30px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:12px;text-decoration:none;
+  font-weight:750;font-size:15px;border:1px solid var(--line);background:rgba(255,255,255,.04);
+  transition:transform .18s,filter .18s,background .18s;cursor:pointer;color:var(--text);font-family:var(--font)}
+.btn:hover{transform:translateY(-2px);background:rgba(255,255,255,.08)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn.primary{background:linear-gradient(135deg,#6fe38a,var(--green));color:#08130a;border-color:transparent;
+  box-shadow:0 10px 32px -8px rgba(87,217,119,.55)}
+.btn.primary:hover{filter:brightness(1.07);background:linear-gradient(135deg,#6fe38a,var(--green))}
+.hero .btn{margin:0 10px 10px 0}
+.stats{display:flex;gap:44px;flex-wrap:wrap;margin-top:46px}
+.stat b{font-size:30px;font-weight:900;display:block;line-height:1.15;font-variant-numeric:tabular-nums}
+.stat span{color:var(--dim);font-size:13px;letter-spacing:.06em}
+
+/* ---------- 烟花按钮 ---------- */
+.byline{color:var(--dim);font:600 13.5px var(--mono);letter-spacing:.08em;margin:0 0 26px}
+.byline b{color:var(--muted)}
+.fw-btn{background:linear-gradient(135deg,#2b3a5e,#4a2b5e 55%,#7a2b4a)!important;color:#ffe9f4!important;
+  border-color:rgba(255,170,220,.4)!important;font-weight:900!important;
+  box-shadow:0 10px 32px -8px rgba(200,90,200,.55)}
+.fw-btn:hover{filter:brightness(1.18)}
+.fw-btn:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(.4)}
+.fw-hint{color:var(--dim);font-size:13px;margin:-2px 0 0 4px}
+.fw-count{font-family:var(--mono);color:var(--amber);font-weight:800}
+
+/* 漂浮小卡片 */
+.floaters{position:absolute;right:0;top:96px;width:300px;height:340px;pointer-events:none;display:none}
+@media(min-width:1020px){.floaters{display:block}}
+.floater{position:absolute;background:rgba(21,26,22,.82);border:1px solid var(--line);border-radius:14px;
+  padding:12px 16px;font:700 13px var(--mono);backdrop-filter:blur(8px);box-shadow:0 18px 44px -18px rgba(0,0,0,.75);
+  animation:floaty 6s ease-in-out infinite;white-space:nowrap}
+.floater small{display:block;color:var(--dim);font-weight:500;margin-top:2px}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(var(--r,0deg))}50%{transform:translateY(-13px) rotate(var(--r,0deg))}}
+
+/* ---------- 跑马灯 ---------- */
+.marquee{margin:56px 0 6px;border-block:1px solid var(--line);padding:13px 0;overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);
+          mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.marquee-track{display:flex;gap:0;width:max-content;animation:scrollx 30s linear infinite;
+  font:800 14px var(--mono);letter-spacing:.22em;color:var(--dim);text-transform:uppercase}
+.marquee:hover .marquee-track{animation-play-state:paused}
+.marquee-track span{padding:0 26px;white-space:nowrap}
+.marquee-track b{color:var(--green);font-weight:800}
+@keyframes scrollx{to{transform:translateX(-50%)}}
+
+/* ---------- 区块 ---------- */
+section{padding:52px 0 10px}
+.sec-head{display:flex;align-items:end;gap:18px;flex-wrap:wrap;margin-bottom:8px}
+h2.sec{font-size:31px;margin:0;font-weight:900;letter-spacing:-.01em}
+p.secsub{color:var(--muted);margin:0 0 26px;max-width:640px}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* ---------- 工具栏 ---------- */
+.toolbar{position:sticky;top:57px;z-index:40;display:flex;gap:12px;flex-wrap:wrap;align-items:center;
+  background:rgba(13,17,14,.85);backdrop-filter:blur(14px);border:1px solid var(--line);
+  border-radius:16px;padding:12px;margin-bottom:24px}
+.search{position:relative;flex:1 1 230px}
+.search input{width:100%;background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:11px;
+  color:var(--text);font:15px var(--font);padding:11px 42px 11px 15px;outline:none;transition:.2s}
+.search input:focus{border-color:rgba(87,217,119,.6);box-shadow:0 0 0 3px rgba(87,217,119,.15)}
+.search kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);font:700 12px var(--mono);
+  color:var(--dim);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 7px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:transparent;border:1px solid var(--line);color:var(--muted);font:700 13.5px var(--font);
+  padding:9px 16px;border-radius:999px;cursor:pointer;transition:.2s}
+.chip:hover{color:var(--text);border-color:rgba(255,255,255,.32)}
+.chip.on{background:var(--text);color:#0b0e0c;border-color:var(--text)}
+.sortsel{background:rgba(255,255,255,.045);border:1px solid var(--line);color:var(--text);
+  font:600 13.5px var(--font);padding:10px 12px;border-radius:11px;outline:none;cursor:pointer}
+.sortsel option{background:var(--panel-solid)}
+
+/* ---------- 模组卡片 ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:20px}
+.card{--accent:var(--green);position:relative;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.018));
+  border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;
+  transform-style:preserve-3d;will-change:transform;transition:border-color .25s}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(520px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--accent) 16%,transparent),transparent 55%)}
+.card:hover{border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+.card:hover::before{opacity:1}
+.card.hide{display:none}
+.scene{height:196px;position:relative;overflow:hidden;border-bottom:1px solid var(--line);
+  background:
+    radial-gradient(420px 200px at 50% 130%,color-mix(in srgb,var(--accent) 26%,transparent),transparent 70%),
+    linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px),
+    #11160f;
+  background-size:auto,26px 26px,26px 26px,auto}
+.badge-featured{position:absolute;top:14px;left:14px;z-index:3;font:800 11.5px var(--mono);letter-spacing:.12em;
+  background:var(--accent);color:#0b0e0c;padding:4px 11px;border-radius:999px}
+.badge-ver{position:absolute;top:14px;right:14px;z-index:3;font:700 12px var(--mono);
+  background:rgba(0,0,0,.55);border:1px solid var(--line);color:#dfe9dc;padding:4px 11px;border-radius:999px;backdrop-filter:blur(6px)}
+/* 模组真实封面（仓库 docs/cover.png） */
+.scene .cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;
+  display:block;will-change:transform;
+  animation:coverDrift 16s ease-in-out infinite alternate}
+/* 简单动态：封面缓慢推近/横移，像镜头在动 */
+@keyframes coverDrift{
+  0%{transform:scale(1.02) translate(0,0)}
+  50%{transform:scale(1.1) translate(-1.6%,-2.2%)}
+  100%{transform:scale(1.06) translate(1.6%,1.4%)}}
+.card:hover .scene .cover{animation-play-state:paused}
+/* 流光扫过封面 */
+.scene .sheen{position:absolute;top:-20%;bottom:-20%;width:56px;left:-90px;z-index:2;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.20),transparent);
+  transform:skewX(-16deg);animation:sheenSweep 7.5s ease-in-out infinite}
+@keyframes sheenSweep{0%,62%{left:-90px}88%,100%{left:calc(100% + 30px)}}
+.card:nth-child(2) .sheen{animation-delay:2.5s}
+.card:nth-child(3) .sheen{animation-delay:5s}
+.scene::after{content:"";position:absolute;inset:auto 0 0 0;height:64px;z-index:2;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(8,11,9,.55))}
+.modal-cover{width:100%;height:230px;object-fit:cover;object-position:center;display:block;
+  border-bottom:1px solid var(--line);animation:coverDrift 20s ease-in-out infinite alternate}
+/* 场景：键盘（无封面时的兜底动画） */
+.keys{position:absolute;inset:0;display:grid;place-content:center;gap:6px;padding-top:8px}
+.keys .row{display:flex;gap:6px;justify-content:center}
+.key{width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13);
+  border-bottom-width:3px;display:grid;place-items:center;font:700 12px var(--mono);color:#c8d6c6;transition:.25s}
+.card:hover .key{transform:translateY(-2px)}
+.key.hot{background:color-mix(in srgb,var(--accent) 30%,transparent);border-color:var(--accent);color:#fff}
+.key.conflict{animation:conflictPulse 1.6s ease-in-out infinite}
+@keyframes conflictPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,90,90,.0);background:rgba(255,90,90,.14);border-color:rgba(255,90,90,.65)}
+  50%{box-shadow:0 0 18px 2px rgba(255,90,90,.4);background:rgba(255,90,90,.3);border-color:#ff6b6b}}
+/* 场景：方块扫描 */
+.blocks-scene{position:absolute;inset:0;display:grid;place-content:center}
+.cube-grid{display:grid;grid-template-columns:repeat(6,30px);gap:7px}
+.cube{width:30px;height:30px;border-radius:6px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);transition:.3s}
+.cube.target{background:color-mix(in srgb,var(--accent) 34%,transparent);border-color:var(--accent);
+  box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--accent) 55%,transparent),0 0 16px -2px var(--accent)}
+.scanline{position:absolute;top:0;bottom:0;width:70px;left:-80px;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--accent) 30%,transparent),transparent);
+  animation:scan 3.4s ease-in-out infinite}
+@keyframes scan{0%{left:-80px}55%,100%{left:calc(100% + 10px)}}
+/* 场景：幽灵/TNT */
+.ghost-scene{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:16px}
+.gblock{width:56px;height:56px;border-radius:12px;display:grid;place-items:center;font:900 13px var(--mono);
+  border:1.5px solid var(--line);background:rgba(255,255,255,.05);transition:.4s}
+.gblock.tnt{background:repeating-linear-gradient(0deg,#c73e2e 0 13px,#e8e2d4 13px 26px);color:#5c1408;border-color:#8f2b1f}
+.gblock.ghosty{border-style:dashed;border-color:var(--accent);color:var(--accent);animation:ghostfloat 2.8s ease-in-out infinite}
+@keyframes ghostfloat{0%,100%{opacity:.45;transform:translateY(0)}50%{opacity:1;transform:translateY(-8px)}}
+.gblock.rule{font-size:11px;color:var(--muted);flex-direction:column;gap:3px;display:flex}
+.gblock.rule b{color:var(--accent);font-size:15px}
+/* 场景：通用盒子 */
+.box-scene{position:absolute;inset:0;display:grid;place-items:center}
+.box-scene .bigbox{width:74px;height:74px;border-radius:16px;border:1.5px solid var(--accent);
+  background:color-mix(in srgb,var(--accent) 18%,transparent);display:grid;place-items:center;
+  font:900 30px var(--mono);color:var(--accent);animation:ghostfloat 3.2s ease-in-out infinite}
+
+.card-body{padding:22px 24px 24px;display:flex;flex-direction:column;flex:1;position:relative;z-index:1}
+.card .cat{font:800 11.5px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.card h3{font-size:23px;margin:7px 0 6px;font-weight:850;line-height:1.28}
+.card p.tagline{color:var(--muted);margin:0 0 16px;font-size:14.5px}
+.meta{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:20px}
+.meta span{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 11px;color:var(--muted);background:rgba(255,255,255,.025)}
+.actions{margin-top:auto;display:flex;gap:9px}
+.actions .btn{flex:1;justify-content:center;padding:11px 6px;font-size:14px}
+.actions .btn.dl{background:var(--accent);color:#0b0e0c;border-color:transparent;box-shadow:0 8px 26px -10px var(--accent)}
+.actions .btn.dl:hover{filter:brightness(1.1);background:var(--accent)}
+.empty{display:none;text-align:center;color:var(--muted);padding:64px 20px;border:1px dashed var(--line);border-radius:var(--radius)}
+.empty.show{display:block}
+.empty b{color:var(--text);font-size:18px;display:block;margin-bottom:6px}
+
+/* ---------- 对比表 ---------- */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:14.5px}
+th,td{padding:15px 18px;text-align:left;border-bottom:1px solid var(--line)}
+thead th{font:800 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);background:rgba(255,255,255,.03)}
+tbody tr{transition:background .2s;cursor:pointer}
+tbody tr:hover{background:rgba(255,255,255,.045)}
+tbody tr:last-child td{border-bottom:none}
+td .dotname{display:flex;align-items:center;gap:10px;font-weight:800}
+td .dotname i{width:11px;height:11px;border-radius:3px;flex:none}
+td.mono{font-family:var(--mono);font-size:13.5px;color:var(--muted)}
+
+/* ---------- 安装 / FAQ ---------- */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:840px){.two-col{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:26px}
+.panel h3{margin:0 0 16px;font-size:19px;font-weight:850}
+.steps{margin:0;padding:0;list-style:none;counter-reset:step}
+.steps li{counter-increment:step;position:relative;padding:0 0 18px 48px;color:var(--muted);font-size:14.5px}
+.steps li:last-child{padding-bottom:0}
+.steps li::before{content:counter(step);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:10px;
+  display:grid;place-items:center;font:800 14px var(--mono);color:var(--green);
+  background:rgba(87,217,119,.1);border:1px solid rgba(87,217,119,.35)}
+.steps b{color:var(--text)}
+code{background:rgba(0,0,0,.45);border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-family:var(--mono);font-size:.9em;color:#cfe6cd}
+.faq-item{border-bottom:1px solid var(--line)}
+.faq-item:last-child{border-bottom:none}
+.faq-q{width:100%;background:none;border:none;color:var(--text);font:750 15.5px var(--font);text-align:left;
+  padding:17px 34px 17px 0;cursor:pointer;position:relative}
+.faq-q::after{content:"+";position:absolute;right:4px;top:50%;transform:translateY(-50%);
+  font:400 24px var(--font);color:var(--green);transition:transform .3s}
+.faq-item.open .faq-q::after{transform:translateY(-50%) rotate(45deg)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .45s cubic-bezier(.22,1,.36,1);color:var(--muted);font-size:14.5px}
+.faq-a p{margin:0 0 18px}
+
+/* ---------- 详情弹窗 ---------- */
+.modal-back{position:fixed;inset:0;z-index:90;background:rgba(4,6,5,.72);backdrop-filter:blur(8px);
+  opacity:0;pointer-events:none;transition:opacity .3s;display:grid;place-items:center;padding:18px}
+.modal-back.open{opacity:1;pointer-events:auto}
+.modal{--accent:var(--green);width:min(680px,100%);max-height:88vh;overflow-y:auto;background:#141915;
+  border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:24px;
+  transform:translateY(28px) scale(.97);transition:transform .38s cubic-bezier(.22,1,.36,1);
+  box-shadow:0 40px 100px -30px rgba(0,0,0,.85)}
+.modal-back.open .modal{transform:none}
+.modal-head{padding:30px 32px 0;position:relative}
+.modal-head .cat{font:800 11.5px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.modal-head h3{font-size:31px;margin:8px 0 8px;font-weight:900;line-height:1.2}
+.modal-head p{color:var(--muted);margin:0}
+.modal-x{position:absolute;top:20px;right:20px;width:38px;height:38px;border-radius:11px;border:1px solid var(--line);
+  background:rgba(255,255,255,.05);color:var(--text);font-size:17px;cursor:pointer;transition:.2s}
+.modal-x:hover{background:rgba(255,255,255,.13);transform:rotate(90deg)}
+.modal-body{padding:22px 32px 32px}
+.modal-body h4{margin:22px 0 10px;font-size:13px;font-family:var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.modal-body ul{margin:0;padding:0;list-style:none}
+.modal-body ul li{padding:7px 0 7px 28px;position:relative;color:#d8e2d5;font-size:15px}
+.modal-body ul li::before{content:"▸";position:absolute;left:6px;color:var(--accent);font-weight:900}
+.modal .meta{margin:18px 0 0}
+.modal-actions{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
+.modal-actions .btn{flex:1;justify-content:center;min-width:140px}
+.modal-actions .btn.dl{background:var(--accent);color:#0b0e0c;border-color:transparent}
+
+/* ---------- Toast / 页脚 ---------- */
+.toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,80px);z-index:120;
+  background:#e9f2e7;color:#0d150e;font-weight:750;font-size:14.5px;padding:13px 24px;border-radius:999px;
+  box-shadow:0 20px 50px -14px rgba(0,0,0,.7);transition:transform .45s cubic-bezier(.34,1.4,.64,1);pointer-events:none}
+.toast.show{transform:translate(-50%,0)}
+footer{border-top:1px solid var(--line);margin-top:70px;padding:34px 0 50px;color:var(--dim);font-size:14px;position:relative;z-index:2}
+footer .wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+footer a{color:var(--muted);text-decoration:none}
+footer a:hover{color:var(--text)}
+.to-top{position:fixed;right:22px;bottom:22px;z-index:60;width:46px;height:46px;border-radius:14px;
+  border:1px solid var(--line);background:rgba(20,25,21,.88);backdrop-filter:blur(8px);color:var(--text);
+  font-size:18px;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(12px);transition:.3s}
+.to-top.show{opacity:1;pointer-events:auto;transform:none}
+.to-top:hover{border-color:rgba(87,217,119,.6);color:var(--green)}
+
+@media(max-width:640px){
+  .hero{padding:54px 0 16px}
+  .stats{gap:28px}
+  .toolbar{top:56px}
+  .grid{grid-template-columns:1fr}
+  .modal-head,.modal-body{padding-left:22px;padding-right:22px}
+  .nav nav a{padding:7px 8px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<div class="bg-fx"><div class="flow"></div><canvas id="particles"></canvas></div>
+
+<header><div class="wrap nav">
+  <a class="logo" href="#top"><span class="blocks">
+    <i style="background:var(--green)"></i><i style="background:var(--cyan)"></i>
+    <i style="background:var(--amber)"></i><i style="background:#e6e6e6"></i></span>nobody08243</a>
+  <nav>
+    <a href="#mods" data-i18n="navMods">模组</a>
+    <a href="#compare" data-i18n="navCompare">对比</a>
+    <a href="#install" data-i18n="navInstall">安装</a>
+    <a href="https://github.com/nobody08243" target="_blank" rel="noopener">GitHub ↗</a>
+    <button class="lang-btn" id="langBtn" title="Switch language">EN</button>
+  </nav>
+</div></header>
+
+<main class="wrap" id="top">
+  <!-- Hero -->
+  <div class="hero">
+    <span class="kicker"><span class="dot"></span><span data-i18n="kicker">Minecraft · Fabric · 开源免费</span></span>
+    <h1><span data-i18n="heroA">专治</span><span class="rotator" id="rotator"><span>按键冲突</span></span><br>
+      <span class="grad" data-i18n="heroB">的三个模组</span></h1>
+    <p class="byline">by <b>nobody08243</b></p>
+    <p class="lead" data-i18n="lead">按键太多找不到冲突？目标方块藏在墙后面？黑曜石炸不掉很烦？这三个模组分别解决这三件事。全部免费、开源（MIT），下载和更新都在 GitHub。</p>
+    <a class="btn primary" href="#mods" data-i18n="ctaMods">浏览模组 ↓</a>
+    <a class="btn" href="https://github.com/nobody08243" target="_blank" rel="noopener" data-i18n="ctaGithub">GitHub 主页 ↗</a>
+    <button class="btn fw-btn" id="fwBtn" data-i18n="boom">🎆 放一场烟花</button>
+    <p class="fw-hint"><span data-i18n="boomHint">点按钮，放三发不同颜色的烟花。</span> <span class="fw-count" id="fwCount"></span></p>
+    <div class="stats">
+      <div class="stat"><b data-count id="statMods">0</b><span data-i18n="statMods">个模组</span></div>
+      <div class="stat"><b data-count="15">0</b><span data-i18n="statBuilds">个多版本构建（单模组）</span></div>
+      <div class="stat"><b>MIT</b><span data-i18n="statLicense">开源许可</span></div>
+      <div class="stat"><b>¥0</b><span data-i18n="statPrice">免费 · 无广告 · 无内购</span></div>
+    </div>
+    <div class="floaters" id="floaters"></div>
+  </div>
+
+  <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee"></div></div>
+
+  <!-- 模组列表 -->
+  <section id="mods">
+    <div class="sec-head reveal"><h2 class="sec" data-i18n="modsTitle">模组</h2></div>
+    <p class="secsub reveal" data-i18n="modsSub">版本号实时读取 GitHub 最新 Release。点卡片看详情，点下载直达最新版发布页，按你的 Minecraft 版本选 jar。</p>
+
+    <div class="toolbar reveal">
+      <div class="search">
+        <input id="searchInput" type="search" autocomplete="off">
+        <kbd>/</kbd>
+      </div>
+      <div class="chips" id="chips"></div>
+      <select class="sortsel" id="sortSel">
+        <option value="featured" data-i18n="sortFeatured">推荐排序</option>
+        <option value="name" data-i18n="sortName">按名称</option>
+        <option value="mc" data-i18n="sortMc">按 MC 版本</option>
+      </select>
+    </div>
+
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty">
+      <b data-i18n="emptyTitle">没找到这个模组</b>
+      <span data-i18n="emptySub">换个关键词试试，比如「按键」「高亮」「carpet」。</span>
+    </div>
+  </section>
+
+  <!-- 对比表 -->
+  <section id="compare">
+    <div class="sec-head reveal"><h2 class="sec" data-i18n="compareTitle">一图看懂</h2></div>
+    <p class="secsub reveal" data-i18n="compareSub">点任意一行打开详情。</p>
+    <div class="table-wrap reveal">
+      <table>
+        <thead><tr>
+          <th data-i18n="thMod">模组</th><th data-i18n="thSide">运行端</th>
+          <th>Minecraft</th><th data-i18n="thDeps">依赖</th><th data-i18n="thVer">最新版</th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 安装 + FAQ -->
+  <section id="install">
+    <div class="sec-head reveal"><h2 class="sec" data-i18n="installTitle">安装与常见问题</h2></div>
+    <p class="secsub reveal" data-i18n="installSub">三个模组都是 Fabric 的，装法一样。</p>
+    <div class="two-col">
+      <div class="panel reveal">
+        <h3 data-i18n="installSteps">四步装好</h3>
+        <ol class="steps" id="steps"></ol>
+      </div>
+      <div class="panel reveal">
+        <h3>FAQ</h3>
+        <div id="faq"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <span><b style="color:var(--muted)">nobody08243</b> · <span data-i18n="footerNote">模组均为 MIT 许可开源项目</span></span>
+  <span>
+    <a href="https://github.com/nobody08243" target="_blank" rel="noopener">GitHub</a> ·
+    <span data-i18n="footerLegal">与 Mojang / Microsoft / Fabric 无关</span>
+  </span>
+</div></footer>
+
+<!-- 详情弹窗 -->
+<div class="modal-back" id="modalBack" role="dialog" aria-modal="true">
+  <div class="modal" id="modal"></div>
+</div>
+<div class="toast" id="toast"></div>
+<button class="to-top" id="toTop" aria-label="回到顶部">↑</button>
+
+<script src="mods.js"></script>
+<script>
+"use strict";
+/* ================= 文案（中/英） ================= */
+const I18N = {
+  zh: {
+    navMods:"模组", navCompare:"对比", navInstall:"安装",
+    kicker:"Minecraft · Fabric · 开源免费", boom:"🎆 放一场烟花", boomHint:"点按钮，放三发不同颜色的烟花。", boomCount:n=>"已放 "+n+" 发",
+    heroA:"专治", heroB:"的三个模组",
+    rotator:["按键冲突","藏起来的方块","炸不掉的黑曜石","麻烦方块"],
+    lead:"按键太多找不到冲突？目标方块藏在墙后面？黑曜石炸不掉很烦？这三个模组分别解决这三件事。全部免费、开源（MIT），下载和更新都在 GitHub。",
+    ctaMods:"浏览模组 ↓", ctaGithub:"GitHub 主页 ↗",
+    statMods:"个模组", statBuilds:"个多版本构建（单模组）", statLicense:"开源许可", statPrice:"免费 · 无广告 · 无内购",
+    modsTitle:"模组", modsSub:"版本号实时读取 GitHub 最新 Release。点卡片看详情，点下载直达最新版发布页，按你的 Minecraft 版本选 jar。",
+    searchPh:"搜索模组、功能、关键词…", all:"全部",
+    cat_client:"客户端", cat_server:"服务端", cat_carpet:"Carpet 规则",
+    sortFeatured:"推荐排序", sortName:"按名称", sortMc:"按 MC 版本",
+    featured:"主推", download:"下载", details:"详情", latest:"最新版",
+    emptyTitle:"没找到这个模组", emptySub:"换个关键词试试，比如「按键」「高亮」「carpet」。",
+    compareTitle:"一图看懂", compareSub:"点任意一行打开详情。",
+    thMod:"模组", thSide:"运行端", thDeps:"依赖", thVer:"最新版",
+    installTitle:"安装与常见问题", installSub:"三个模组都是 Fabric 的，装法一样。",
+    installSteps:"四步装好",
+    steps:[
+      "装好对应 Minecraft 版本的 <b>Fabric Loader</b>，和模组标注的依赖（Mod Menu / MaLiLib / Fabric Carpet）。",
+      "点模组卡片上的<b>下载</b>，在 Release 里选<b>与你 MC 版本对应</b>的 jar——多版本模组每个版本一个文件，别下错。",
+      "把 jar 放进 <code>.minecraft/mods/</code>，启动游戏。",
+      "遇到 bug：去对应仓库的 <b>Issues</b> 反馈，带上 MC 版本、jar 文件名、依赖版本和 <code>logs/latest.log</code>。"
+    ],
+    faq:[
+      ["这些模组收费吗？","全部免费，MIT 开源。没有广告、没有内购、没有「高级版」。"],
+      ["服务器能装吗？","Keybind Overview 和 Custom Block Highlight 是纯客户端模组，装在自己电脑上就行；Super Lazy Dog 是服务端逻辑，服务器装了全服生效，客户端不用装。"],
+      ["版本对不上怎么办？","Custom Block Highlight 和 Super Lazy Dog 有 1.20 – 26.4.1 的多版本构建，下载时选与你 MC 版本对应的 jar。Keybind Overview 目前只有 1.21.11。"],
+      ["会不会被服务器判定作弊？","方块高亮是透视类视觉辅助，某些服务器规则不允许——用之前先看服务器规定，后果自负。按键管理和 Carpet 规则一般没这个问题。"],
+      ["怎么反馈 bug / 提建议？","去对应模组的 GitHub 仓库提 Issue，写清 MC 版本、模组版本、复现步骤，附上日志或截图，处理会快很多。"]
+    ],
+    footerNote:"模组均为 MIT 许可开源项目", footerLegal:"与 Mojang / Microsoft / Fabric 无关",
+    mFeatures:"功能亮点", mInstall:"安装要点", mCopy:"复制下载链接", copied:"下载链接已复制",
+    mInstallText:(m)=>"需要 "+m.deps.zh+"，支持 Minecraft "+m.mc+"（"+m.side.zh+"）。下载对应版本的 jar 放入 mods 文件夹即可。"
+  },
+  en: {
+    navMods:"Mods", navCompare:"Compare", navInstall:"Install",
+    kicker:"Minecraft · Fabric · Free & Open Source", boom:"🎆 Fireworks show", boomHint:"Press the button for three fireworks in different colors.", boomCount:n=>n+" fireworks launched",
+    heroA:"Three mods for", heroB:"and other annoyances",
+    rotator:["key conflicts","hidden blocks","unblastable obsidian","annoying blocks"],
+    lead:"Too many keybindings to untangle? Target blocks hiding behind walls? Obsidian that won't blow up? These three mods fix exactly those. All free, open source (MIT), downloads and updates on GitHub.",
+    ctaMods:"Browse mods ↓", ctaGithub:"GitHub profile ↗",
+    statMods:"mods", statBuilds:"multi-version builds (one mod)", statLicense:"open-source license", statPrice:"free · no ads · no IAP",
+    modsTitle:"Mods", modsSub:"Versions are read live from each repo's latest GitHub Release. Click a card for details; Download goes straight to the latest release — pick the jar for your Minecraft version.",
+    searchPh:"Search mods, features, keywords…", all:"All",
+    cat_client:"Client", cat_server:"Server", cat_carpet:"Carpet rules",
+    sortFeatured:"Featured", sortName:"By name", sortMc:"By MC version",
+    featured:"FEATURED", download:"Download", details:"Details", latest:"Latest",
+    emptyTitle:"No mod found", emptySub:"Try another keyword, e.g. “keybind”, “highlight”, “carpet”.",
+    compareTitle:"At a glance", compareSub:"Click any row for details.",
+    thMod:"Mod", thSide:"Side", thDeps:"Dependencies", thVer:"Latest",
+    installTitle:"Install & FAQ", installSub:"All three are Fabric mods; installation is the same.",
+    installSteps:"Install in 4 steps",
+    steps:[
+      "Install <b>Fabric Loader</b> for your Minecraft version, plus the listed dependencies (Mod Menu / MaLiLib / Fabric Carpet).",
+      "Hit <b>Download</b> on a mod card and pick the jar <b>matching your MC version</b> — multi-version mods ship one file per version.",
+      "Drop the jar into <code>.minecraft/mods/</code> and launch the game.",
+      "Found a bug? File a GitHub <b>Issue</b> with MC version, jar filename, dependency versions and <code>logs/latest.log</code>."
+    ],
+    faq:[
+      ["Are these mods free?","Completely. MIT-licensed open source — no ads, no in-app purchases, no premium tier."],
+      ["Can I use them on servers?","Keybind Overview and Custom Block Highlight are client-only. Super Lazy Dog is server-side logic: install it on the server and everyone benefits, clients need nothing."],
+      ["What if my version isn't listed?","Custom Block Highlight and Super Lazy Dog ship builds for 1.20 – 26.4.1; pick the jar for your version. Keybind Overview is currently 1.21.11 only."],
+      ["Will servers ban me for this?","Block highlighting is a see-through visual aid; some servers forbid it — check the rules first. Keybind management and Carpet rules are generally fine."],
+      ["How do I report bugs?","Open an Issue on the mod's GitHub repo with MC version, mod version, reproduction steps, and a log or screenshot."]
+    ],
+    footerNote:"All mods are MIT-licensed open source", footerLegal:"Not affiliated with Mojang / Microsoft / Fabric",
+    mFeatures:"Highlights", mInstall:"Installation", mCopy:"Copy download link", copied:"Download link copied",
+    mInstallText:(m)=>"Requires "+m.deps.en+". Supports Minecraft "+m.mc+" ("+m.side.en+"). Drop the matching jar into your mods folder."
+  }
+};
+let lang = "zh";
+const t = () => I18N[lang];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const repoUrl = m => SITE.github + "/" + m.repo;
+const dlUrl = m => repoUrl(m) + "/releases/latest";
+const versions = {};   // repo -> 最新 tag（GitHub API 实时读）
+
+/* ================= 卡片头图场景 ================= */
+function coverUrl(m){
+  if(m.cover) return m.cover;
+  return m.repo ? `https://raw.githubusercontent.com/${SITE.owner}/${m.repo}/HEAD/docs/cover.png` : "";
+}
+function fallbackHTML(m){
+  if(m.icon === "keyboard"){
+    const rows = [["Q","W","E","R","T","Y"],["A","S","D","F","G","H"],["Z","X","C","V","B","N"]];
+    const hot = new Set(["E","F","C"]), conflict = new Set(["R"]);
+    return '<div class="keys">' + rows.map(r =>
+      '<div class="row">' + r.map(k =>
+        '<span class="key' + (conflict.has(k) ? " conflict" : hot.has(k) ? " hot" : "") + '">' + k + "</span>"
+      ).join("") + "</div>").join("") + "</div>";
+  }
+  if(m.icon === "cube"){
+    const targets = new Set([2,7,10,15]);
+    let cells = "";
+    for(let i=0;i<18;i++) cells += '<span class="cube' + (targets.has(i) ? " target" : "") + '"></span>';
+    return '<div class="blocks-scene"><div class="cube-grid">' + cells + '</div></div><div class="scanline"></div>';
+  }
+  if(m.icon === "ghost"){
+    return '<div class="ghost-scene">' +
+      '<span class="gblock tnt">TNT</span>' +
+      '<span class="gblock ghosty">GHOST</span>' +
+      '<span class="gblock rule"><b>10</b>rules</span></div>';
+  }
+  return '<div class="box-scene"><span class="bigbox">' + esc(m.name.trim()[0] || "?") + "</span></div>";
+}
+function sceneHTML(m){
+  const cover = coverUrl(m);
+  const img = cover ? `<img class="cover" src="${cover}" alt="${esc(m.name)} 封面" loading="lazy" onerror="this.remove()"><span class="sheen"></span>` : "";
+  return fallbackHTML(m) + img;   // 封面盖在动画上，加载失败露出动画兜底
+}
+
+/* ================= 渲染：卡片 ================= */
+let activeCat = "all";
+function catLabel(c){ return t()["cat_"+c] || c; }
+
+function renderCards(){
+  const q = $("#searchInput").value.trim().toLowerCase();
+  const sort = $("#sortSel").value;
+  let list = MODS.filter(m => {
+    if(activeCat !== "all" && m.category !== activeCat) return false;
+    if(!q) return true;
+    const hay = [m.name, m.tagline.zh, m.tagline.en, m.description.zh, m.description.en,
+      m.mc, catLabel(m.category), ...m.tags].join(" ").toLowerCase();
+    return q.split(/\s+/).every(w => hay.includes(w));
+  });
+  if(sort === "name") list.sort((a,b) => a.name.localeCompare(b.name));
+  else if(sort === "mc") list.sort((a,b) => b.mc.localeCompare(a.mc, undefined, {numeric:true}));
+  else list.sort((a,b) => (b.featured - a.featured));
+
+  $("#grid").innerHTML = list.map(m => `
+    <article class="card reveal in" style="--accent:${m.accent}" data-id="${m.id}" tabindex="0" role="button" aria-label="${esc(m.name)}">
+      <div class="scene">
+        ${m.featured ? `<span class="badge-featured">${t().featured}</span>` : ""}
+        <span class="badge-ver" data-ver="${m.repo}">${versions[m.repo] || m.fallbackVersion}</span>
+        ${sceneHTML(m)}
+      </div>
+      <div class="card-body">
+        <div class="cat">${esc(catLabel(m.category))} · MC ${esc(m.mc)}</div>
+        <h3>${esc(m.name)}</h3>
+        <p class="tagline">${esc(m.tagline[lang])}</p>
+        <div class="meta">
+          <span>${esc(m.side[lang])}</span><span>${esc(m.deps[lang])}</span><span>Fabric</span>
+        </div>
+        <div class="actions">
+          <a class="btn dl" href="${dlUrl(m)}" target="_blank" rel="noopener" data-stop>⬇ ${t().download}</a>
+          <a class="btn" href="${repoUrl(m)}" target="_blank" rel="noopener" data-stop>GitHub</a>
+          <button class="btn" data-detail="${m.id}">${t().details}</button>
+        </div>
+      </div>
+    </article>`).join("");
+  $("#empty").classList.toggle("show", list.length === 0);
+  bindCards();
+}
+
+function bindCards(){
+  document.querySelectorAll(".card").forEach(card => {
+    card.addEventListener("click", e => {
+      if(e.target.closest("[data-stop]")) return;
+      openModal(card.dataset.id);
+    });
+    card.addEventListener("keydown", e => {
+      if(e.key === "Enter" || e.key === " "){ e.preventDefault(); openModal(card.dataset.id); }
+    });
+    /* 3D 倾斜 + 聚光跟随 */
+    card.addEventListener("pointermove", e => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      card.style.setProperty("--mx", (x*100) + "%");
+      card.style.setProperty("--my", (y*100) + "%");
+      card.style.transform = `perspective(900px) rotateX(${(0.5-y)*7}deg) rotateY(${(x-0.5)*9}deg) translateY(-4px)`;
+    });
+    card.addEventListener("pointerleave", () => { card.style.transform = ""; });
+  });
+}
+
+/* ================= 渲染：筛选 / 对比表 / 静态区 ================= */
+function renderChips(){
+  const cats = ["all", ...new Set(MODS.map(m => m.category))];
+  $("#chips").innerHTML = cats.map(c =>
+    `<button class="chip${c===activeCat?" on":""}" data-cat="${c}">${c==="all" ? t().all : esc(catLabel(c))}</button>`
+  ).join("");
+  document.querySelectorAll(".chip").forEach(ch =>
+    ch.addEventListener("click", () => { activeCat = ch.dataset.cat; renderChips(); renderCards(); }));
+}
+
+function renderTable(){
+  $("#tbody").innerHTML = MODS.map(m => `
+    <tr data-id="${m.id}">
+      <td><span class="dotname"><i style="background:${m.accent}"></i>${esc(m.name)}</span></td>
+      <td>${esc(m.side[lang])}</td>
+      <td class="mono">${esc(m.mc)}</td>
+      <td>${esc(m.deps[lang])}</td>
+      <td class="mono" data-ver="${m.repo}">${versions[m.repo] || m.fallbackVersion}</td>
+    </tr>`).join("");
+  document.querySelectorAll("#tbody tr").forEach(tr =>
+    tr.addEventListener("click", () => openModal(tr.dataset.id)));
+}
+
+function renderStatic(){
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const v = t()[el.dataset.i18n];
+    if(typeof v === "string") el.textContent = v;
+  });
+  $("#searchInput").placeholder = t().searchPh;
+  $("#langBtn").textContent = lang === "zh" ? "EN" : "中文";
+  document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+  $("#steps").innerHTML = t().steps.map(s => `<li>${s}</li>`).join("");
+  $("#faq").innerHTML = t().faq.map(([q,a]) => `
+    <div class="faq-item">
+      <button class="faq-q">${esc(q)}</button>
+      <div class="faq-a"><p>${esc(a)}</p></div>
+    </div>`).join("");
+  document.querySelectorAll(".faq-item").forEach(item => {
+    const q = item.querySelector(".faq-q"), a = item.querySelector(".faq-a");
+    q.addEventListener("click", () => {
+      const open = item.classList.toggle("open");
+      a.style.maxHeight = open ? a.scrollHeight + "px" : "0";
+    });
+  });
+  /* 跑马灯 */
+  const words = ["Fabric","Client-side","Carpet","Open Source","MIT","Free","Minecraft 1.21.11","Multi-version"];
+  const seq = words.map(w => `<span>${w} <b>✦</b></span>`).join("");
+  $("#marquee").innerHTML = seq + seq;
+  /* Hero 漂浮卡 */
+  $("#floaters").innerHTML = MODS.slice(0,3).map((m,i) => `
+    <div class="floater" style="--r:${[-3,2,-2][i]}deg;top:${i*104}px;${i%2?"right:6px":"left:0"};animation-delay:${i*1.3}s">
+      <span style="color:${m.accent}">●</span> ${esc(m.name)}
+      <small>MC ${esc(m.mc)} · <span data-ver="${m.repo}">${versions[m.repo] || m.fallbackVersion}</span></small>
+    </div>`).join("");
+  $("#statMods").dataset.count = MODS.length;
+}
+
+/* ================= 详情弹窗 ================= */
+function openModal(id){
+  const m = MODS.find(x => x.id === id);
+  if(!m) return;
+  const modal = $("#modal");
+  modal.style.setProperty("--accent", m.accent);
+  modal.innerHTML = `
+    ${coverUrl(m) ? `<img class="modal-cover" src="${coverUrl(m)}" alt="${esc(m.name)} 封面" onerror="this.remove()">` : ""}
+    <div class="modal-head">
+      <button class="modal-x" id="modalX" aria-label="关闭">✕</button>
+      <div class="cat">${esc(catLabel(m.category))} · MC ${esc(m.mc)}</div>
+      <h3>${esc(m.name)}</h3>
+      <p>${esc(m.description[lang])}</p>
+      <div class="meta">
+        <span>${t().latest} <b data-ver="${m.repo}">${versions[m.repo] || m.fallbackVersion}</b></span>
+        <span>${esc(m.side[lang])}</span><span>${esc(m.deps[lang])}</span><span>Fabric</span><span>MIT</span>
+      </div>
+    </div>
+    <div class="modal-body">
+      <h4>${t().mFeatures}</h4>
+      <ul>${m.features[lang].map(f => `<li>${esc(f)}</li>`).join("")}</ul>
+      <h4>${t().mInstall}</h4>
+      <p style="color:var(--muted);margin:0">${esc(t().mInstallText(m))}</p>
+      <div class="modal-actions">
+        <a class="btn dl" href="${dlUrl(m)}" target="_blank" rel="noopener">⬇ ${t().download}</a>
+        <a class="btn" href="${repoUrl(m)}" target="_blank" rel="noopener">GitHub ↗</a>
+        <button class="btn" id="copyBtn">${t().mCopy}</button>
+      </div>
+    </div>`;
+  $("#modalBack").classList.add("open");
+  document.body.style.overflow = "hidden";
+  $("#modalX").addEventListener("click", closeModal);
+  $("#copyBtn").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(dlUrl(m)); toast(t().copied); }
+    catch { toast(dlUrl(m)); }
+  });
+  history.replaceState(null, "", "#" + m.id);
+}
+function closeModal(){
+  $("#modalBack").classList.remove("open");
+  document.body.style.overflow = "";
+  history.replaceState(null, "", location.pathname + location.search);
+}
+$("#modalBack").addEventListener("click", e => { if(e.target.id === "modalBack") closeModal(); });
+
+let toastTimer;
+function toast(msg){
+  const el = $("#toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+}
+
+/* ================= 实时版本号 ================= */
+function fetchVersions(){
+  MODS.forEach(m => {
+    if(!m.repo) return;
+    fetch("https://api.github.com/repos/" + SITE.owner + "/" + m.repo + "/releases/latest")
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        if(d && d.tag_name){
+          versions[m.repo] = d.tag_name;
+          document.querySelectorAll(`[data-ver="${m.repo}"]`).forEach(el => el.textContent = d.tag_name);
+        }
+      }).catch(() => {});
+  });
+}
+
+/* ================= Hero 效果 ================= */
+function rotator(){
+  const el = $("#rotator");
+  let i = 0;
+  setInterval(() => {
+    const words = t().rotator;
+    i = (i + 1) % words.length;
+    el.innerHTML = "<span>" + esc(words[i]) + "</span>";
+  }, 2600);
+}
+function counters(){
+  document.querySelectorAll("[data-count]").forEach(el => {
+    const target = +el.dataset.count, t0 = performance.now();
+    (function tick(now){
+      const p = Math.min((now - t0) / 1200, 1);
+      el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+      if(p < 1) requestAnimationFrame(tick);
+    })(t0);
+  });
+}
+/* ================= 烟花引擎（曳光弹式长拖尾） =================
+   火箭升空带曳光尾 -> 高空大范围绽放 -> 火花长亮 2.5~4.5 秒、长拖尾缓降
+   launch(x, y): 朝目标点发射；burst(x, y, scale): 直接在该点绽放 */
+let launch = () => {}, burst = () => {};
+function particles(){
+  const cv = $("#particles"), ctx = cv.getContext("2d");
+  const AMBIENT = ["87,217,119","56,182,201","232,163,61","179,136,255"];
+  /* 烟花配色组：[主色, 副色] */
+  const PALETTES = [
+    ["#57d977","#d8ffd0"], ["#38e0c9","#c9fff6"], ["#ffb03d","#fff0c9"],
+    ["#ff5a8a","#ffd3e2"], ["#b388ff","#eadcff"], ["#4da3ff","#d3e8ff"],
+    ["#ffe14d","#fff8d0"], ["#ff7a3d","#ffe0c9"]
+  ];
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W, H, ambient = [], rockets = [], sparks = [], glows = [];
+  const MAX_BURSTS = 3;                 // 同时绽放的烟花最多 3 发
+  let launchQueue = [];                 // 排队等空位的火箭（一场烟花秀用）
+  let burstEnds = [];                   // 每发的熄灭时间
+  function heroVisible(){ return scrollY < innerHeight * .72; }  // 滑过首屏就停放
+  function activeBursts(){
+    const now = performance.now();
+    burstEnds = burstEnds.filter(t => t > now);
+    return burstEnds.length;
+  }
+  let mouse = {x:-9999, y:-9999};
+
+  function resize(){
+    W = cv.width = innerWidth; H = cv.height = innerHeight;
+    const n = Math.min(56, Math.floor(W * H / 32000));
+    ambient = Array.from({length:n}, () => ({
+      x: Math.random()*W, y: Math.random()*H,
+      vx: (Math.random()-.5)*.26, vy: (Math.random()-.5)*.26,
+      s: 1.6 + Math.random()*3.2, c: AMBIENT[Math.floor(Math.random()*AMBIENT.length)],
+      a: .16 + Math.random()*.4, r: Math.random()*Math.PI
+    }));
+  }
+  resize(); addEventListener("resize", resize);
+  addEventListener("pointermove", e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+
+  /* ---- 绽放：双层大范围、长亮、曳光拖尾、花蕊、噼啪 ---- */
+  function addSpark(x, y, ang, sp, o){
+    sparks.push({
+      x, y,
+      vx: Math.cos(ang) * sp,
+      vy: Math.sin(ang) * sp - o.lift,
+      life: 1, delay: o.delay || 0,
+      decay: o.decay, drag: o.drag, grav: o.grav,
+      size: o.size, trail: [], trailMax: o.trailMax,
+      c: o.c, twinkle: o.twinkle || false,
+      crackle: o.crackle || false, split: o.split || false
+    });
+  }
+  burst = function(x, y, scale, palIdx){
+    if(!heroVisible()) return false;                 // 在下面看内容时不放
+    if(activeBursts() >= MAX_BURSTS) return false;   // 同屏满了，等下一发
+    burstEnds.push(performance.now() + 3200);
+    scale = scale || 1;
+    const pal = PALETTES[palIdx != null ? palIdx % PALETTES.length
+                                        : Math.floor(Math.random()*PALETTES.length)];
+    const R = Math.min(W, H) * .38 * scale;              // 爆炸半径：大
+
+    /* 外层主花：190 颗长拖尾火花，球面绽放、长亮、闪烁、噼啪 */
+    const count = Math.floor(190 * scale);
+    for(let i=0;i<count;i++){
+      const ang = Math.random() * Math.PI * 2;
+      const sp = Math.pow(Math.random(), .36) * R / 43;
+      addSpark(x, y, ang, sp, {
+        lift: 1.15,
+        decay: .0044 + Math.random()*.0028,              // 亮约 3~4.5 秒
+        drag: .977, grav: .037,
+        size: 1.8 + Math.random()*2.0,
+        trailMax: 19,                                    // 曳光长拖尾
+        c: Math.random() < .76 ? pal[0] : pal[1],
+        twinkle: Math.random() < .36,
+        crackle: Math.random() < .45
+      });
+    }
+    /* 内层花蕊：稍晚绽放的白色小球，层次感 */
+    const inner = Math.floor(66 * scale);
+    for(let i=0;i<inner;i++){
+      const ang = Math.random() * Math.PI * 2;
+      const sp = Math.pow(Math.random(), .5) * R / 92;
+      addSpark(x, y, ang, sp, {
+        lift: .8, delay: 7,
+        decay: .0056 + Math.random()*.0028,
+        drag: .972, grav: .03,
+        size: 1.6 + Math.random()*1.6, trailMax: 13,
+        c: Math.random() < .55 ? "#ffffff" : pal[1],
+        twinkle: Math.random() < .55
+      });
+    }
+    /* 中心闪光晕：双层 */
+    glows.push({ x, y, r: 13, vr: 9.5*scale, life: 1, c: pal[0] });
+    glows.push({ x, y, r: 4, vr: 4.5*scale, life: 1, c: "#ffffff" });
+    if(sparks.length > 2800) sparks.splice(0, sparks.length - 2800);
+    return true;
+  };
+
+  /* ---- 火箭：从底部升空，曳光尾，到目标点绽放 ---- */
+  function spawnRocket(tx, ty, scale, palIdx){
+    const sx = tx + (Math.random()-.5) * 130;
+    rockets.push({
+      x: sx, y: H + 12, tx, ty,
+      vx: (tx - sx) / 52, vy: -(H + 12 - ty) / 52,
+      t: 0, dur: 52, scale: scale || 1, palIdx, trail: []
+    });
+  }
+  function slotFree(){
+    return rockets.length < 2 && activeBursts() + rockets.length < MAX_BURSTS;
+  }
+  launch = function(tx, ty, scale, queueIt, palIdx){
+    if(!heroVisible()) return false;
+    if(slotFree()){ spawnRocket(tx, ty, scale, palIdx); return true; }
+    if(queueIt && launchQueue.length < 16){
+      launchQueue.push({tx, ty, scale, palIdx});   // 排队，有空位自动补发
+      return true;
+    }
+    return false;
+  };
+
+  (function frame(){
+    if(!heroVisible() && (sparks.length || rockets.length || launchQueue.length)){
+      sparks = []; rockets = []; launchQueue = []; glows = []; burstEnds = [];
+    }
+    while(launchQueue.length && slotFree()){
+      const q = launchQueue.shift();
+      spawnRocket(q.tx, q.ty, q.scale, q.palIdx);
+    }
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = "lighter";           // 叠加发光，越叠越亮
+
+    /* 环境像素（弱） */
+    for(const p of ambient){
+      if(!reduced){
+        p.x += p.vx; p.y += p.vy; p.r += .003;
+        const dx = p.x-mouse.x, dy = p.y-mouse.y, d2 = dx*dx+dy*dy;
+        if(d2 < 12000){ const d = Math.sqrt(d2)||1; p.x += dx/d*.8; p.y += dy/d*.8; }
+        if(p.x < -10) p.x = W+10; if(p.x > W+10) p.x = -10;
+        if(p.y < -10) p.y = H+10; if(p.y > H+10) p.y = -10;
+      }
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+      ctx.fillStyle = `rgba(${p.c},${p.a})`;
+      ctx.fillRect(-p.s/2, -p.s/2, p.s, p.s);
+      ctx.restore();
+    }
+
+    /* 绽放光晕 */
+    glows = glows.filter(g => g.life > 0);
+    for(const g of glows){
+      g.r += g.vr; g.vr *= .93; g.life -= .045;
+      const grad = ctx.createRadialGradient(g.x, g.y, 0, g.x, g.y, g.r);
+      grad.addColorStop(0, g.c + "55");
+      grad.addColorStop(1, g.c + "00");
+      ctx.globalAlpha = Math.max(0, g.life);
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(g.x, g.y, g.r, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    /* 火箭曳光尾 */
+    rockets = rockets.filter(r => r.t <= r.dur);
+    for(const r of rockets){
+      r.t++; r.x += r.vx; r.y += r.vy; r.vy += .012;
+      r.trail.push({x:r.x, y:r.y});
+      if(r.trail.length > 22) r.trail.shift();
+      for(let i=1;i<r.trail.length;i++){
+        const a = i / r.trail.length;
+        ctx.strokeStyle = `rgba(255,196,110,${a*.85})`;
+        ctx.lineWidth = a * 3.2;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(r.trail[i-1].x, r.trail[i-1].y);
+        ctx.lineTo(r.trail[i].x, r.trail[i].y);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#fff6dd";
+      ctx.beginPath(); ctx.arc(r.x, r.y, 2.6, 0, Math.PI*2); ctx.fill();
+      if(r.t >= r.dur) burst(r.tx, r.ty, r.scale, r.palIdx);
+    }
+
+    /* 火花：长拖尾 + 长亮 + 闪烁 */
+    sparks = sparks.filter(p => p.life > 0);
+    ctx.lineCap = "round";
+    const newborn = [];
+    for(const p of sparks){
+      if(p.delay > 0){ p.delay--; continue; }
+      /* 噼啪：熄灭前迸出小白火花 */
+      if(p.crackle && p.life < .3 && Math.random() < .1){
+        p.crackle = false;
+        for(let k=0;k<3;k++){
+          const a = Math.random()*Math.PI*2, sp = .6 + Math.random()*1.7;
+          newborn.push({ x:p.x, y:p.y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp - .4,
+            life:.5, delay:0, decay:.03 + Math.random()*.02, drag:.94, grav:.05,
+            size:1.1, trail:[], trailMax:4, c:"#fff6dd",
+            twinkle:true, crackle:false, split:false });
+        }
+      }
+      p.trail.push({x:p.x, y:p.y});
+      if(p.trail.length > p.trailMax) p.trail.shift();
+      p.vx *= p.drag; p.vy = p.vy * p.drag + p.grav;
+      p.x += p.vx; p.y += p.vy; p.life -= p.decay;
+      let alpha = Math.min(1, p.life * 2.2);            // 前大半程保持高亮
+      if(p.twinkle && p.life < .55) alpha *= .35 + .65 * Math.abs(Math.sin(p.life * 46));
+      /* 拖尾：从尾到头渐亮渐粗 */
+      for(let i=1;i<p.trail.length;i++){
+        const a = i / p.trail.length;
+        ctx.strokeStyle = p.c;
+        ctx.globalAlpha = alpha * a * .8;
+        ctx.lineWidth = p.size * a;
+        ctx.beginPath();
+        ctx.moveTo(p.trail[i-1].x, p.trail[i-1].y);
+        ctx.lineTo(p.trail[i].x, p.trail[i].y);
+        ctx.stroke();
+      }
+      /* 亮头 */
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size * .72, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = p.c;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size * 1.35, 0, Math.PI*2);
+      ctx.globalAlpha = alpha * .35; ctx.fill();
+    }
+    if(newborn.length) sparks.push(...newborn);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
+    requestAnimationFrame(frame);
+  })();
+}
+
+/* ================= 烟花交互 ================= */
+let fwTotal = 0;
+try { fwTotal = +localStorage.getItem("fwTotal") || 0; } catch(e) {}
+function bumpFw(n){
+  fwTotal += (n || 1);
+  try { localStorage.setItem("fwTotal", fwTotal); } catch(e) {}
+  const el = $("#fwCount");
+  if(el) el.textContent = t().boomCount(fwTotal);
+}
+function fireworks(){
+  if(fwTotal > 0) $("#fwCount").textContent = t().boomCount(fwTotal);
+  /* 只有点这个按钮才放烟花：间断三发，绿 -> 粉紫 -> 金，CD 7 秒 */
+  const fwBtn = $("#fwBtn");
+  let btnCdUntil = 0;
+  fwBtn.addEventListener("click", () => {
+    const now = performance.now();
+    if(now < btnCdUntil) return;
+    btnCdUntil = now + 7000;
+    fwBtn.disabled = true;
+    const tick = () => {
+      const left = Math.ceil((btnCdUntil - performance.now()) / 1000);
+      if(left > 0){
+        fwBtn.textContent = "🎆 " + left + "s";
+        setTimeout(tick, 250);
+      } else {
+        fwBtn.disabled = false;
+        fwBtn.textContent = t().boom;
+      }
+    };
+    tick();
+    const shots = [
+      [0,    .30, .22, 1.25, 0],    // 绿色
+      [1500, .70, .18, 1.35, 3],    // 粉色
+      [3000, .50, .15, 1.55, 2]     // 金色压轴，最大
+    ];
+    let launched = 0;
+    shots.forEach(([delay, fx, fy, sc, pal], i) => {
+      setTimeout(() => {
+        if(launch(innerWidth * fx, innerHeight * fy, sc, true, pal)) launched++;
+        if(i === shots.length - 1 && launched) bumpFw(launched);
+      }, delay);
+    });
+  });
+}
+
+/* ================= 初始化 ================= */
+function renderAll(){ renderStatic(); renderChips(); renderCards(); renderTable(); }
+renderAll();
+fetchVersions();
+rotator();
+counters();
+particles();
+fireworks();
+
+$("#searchInput").addEventListener("input", renderCards);
+$("#sortSel").addEventListener("change", renderCards);
+$("#langBtn").addEventListener("click", () => { lang = lang === "zh" ? "en" : "zh"; renderAll(); counters(); });
+document.addEventListener("keydown", e => {
+  if(e.key === "/" && document.activeElement.tagName !== "INPUT"){
+    e.preventDefault(); $("#searchInput").focus();
+  }
+  if(e.key === "Escape") closeModal();
+});
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); }
+}), {threshold:.12});
+document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+addEventListener("scroll", () => $("#toTop").classList.toggle("show", scrollY > 600), {passive:true});
+$("#toTop").addEventListener("click", () => scrollTo({top:0, behavior:"smooth"}));
+
+/* 深链：#keybind-overview 直接打开详情 */
+if(location.hash.length > 1){
+  const id = location.hash.slice(1);
+  if(MODS.some(m => m.id === id)) setTimeout(() => openModal(id), 350);
+}
+</script>
+</body>
+</html>
